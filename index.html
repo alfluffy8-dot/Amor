@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Invitación romántica interactiva con selección de cita y envío a Discord." />
+  <title>Cita Romántica 💗</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- Fondo canvas con corazones/partículas -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <!-- Gradientes / overlays de ambiente -->
+  <div class="ambient-overlay" aria-hidden="true"></div>
+
+  <!-- Música -->
+  <div class="audio-wrap">
+    <button id="audioToggle" class="btn btn--glass btn--icon" type="button" aria-label="Activar o desactivar música">
+      <span class="btn__icon" aria-hidden="true">🔊</span>
+      <span class="btn__label">Música</span>
+    </button>
+  </div>
+
+  <!-- App shell -->
+  <main class="app">
+    <header class="app__header">
+      <div class="brand">
+        <div class="brand__mark" aria-hidden="true">💌</div>
+        <div class="brand__text">
+          <div class="brand__title">Una cita especial</div>
+          <div class="brand__subtitle">Responde con cariño y te armo el plan ✨</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenedor de pantallas (SPA) -->
+    <section id="screenHost" class="screen-host" aria-live="polite">
+      <!-- Screen 1 -->
+      <article class="screen screen--active" data-screen="1">
+        <div class="card card--glass fade-in">
+          <div class="card__header">
+            <div class="badge">Para ti 💗</div>
+          </div>
+
+          <h1 class="title">
+            Cita para mi amor
+          </h1>
+
+          <p class="lead typewriter" data-typewriter>
+            Hola mi vida… pensé en ti y no pude evitar escribirte esta invitación.
+            Cuando termines de leer, quiero que me digas si me acompañas a pasar un momento bonito contigo. 💞
+          </p>
+
+          <div class="divider"></div>
+
+          <div class="actions actions--center">
+            <button id="btnContinue1" class="btn btn--primary btn--scale" type="button">
+              Continuar <span aria-hidden="true">➡️</span>
+            </button>
+          </div>
+
+          <div class="hint">
+            <span class="spark" aria-hidden="true">✨</span>
+            Toca “Continuar” cuando estés lista.
+          </div>
+        </div>
+      </article>
+
+      <!-- Screen 2 -->
+      <article class="screen" data-screen="2">
+        <div class="card card--glass fade-in">
+          <div class="card__header">
+            <div class="badge badge--pink">Pregunta principal ❤️</div>
+          </div>
+
+          <h2 class="question typewriter" data-typewriter data-typewriter-fast>
+            ¿Quieres salir conmigo?
+            <span class="heart-inline" aria-hidden="true">❤️</span>
+          </h2>
+
+          <div class="actions actions--split">
+            <button id="btnNo" class="btn btn--danger btn--scale" type="button" aria-disabled="true">
+              No <span aria-hidden="true">💔</span>
+            </button>
+
+            <button id="btnYes" class="btn btn--primary btn--scale" type="button">
+              Sí <span aria-hidden="true">❤️</span>
+            </button>
+          </div>
+
+          <p class="mini-note">
+            <span class="mini-note__em">Tip:</span> en serio… el botón “No” no funciona como crees 😅
+          </p>
+        </div>
+      </article>
+
+      <!-- Screen 3 -->
+      <article class="screen" data-screen="3">
+        <div class="card card--glass fade-in">
+          <div class="card__header">
+            <div class="badge">Planifica el día 📅</div>
+          </div>
+
+          <h2 class="title title--small typewriter" data-typewriter>
+            Elige cuando podemos vernos
+          </h2>
+
+          <form id="formSchedule" class="form">
+            <div class="field">
+              <label for="daySelect" class="label">Día disponible</label>
+              <input id="daySelect" class="input" type="date" />
+              <div class="field__hint">Selecciona una fecha. Si puedes, elige pronto 💗</div>
+            </div>
+
+            <div class="field">
+              <label for="timeSelect" class="label">Hora</label>
+              <select id="timeSelect" class="select">
+                <option value="" selected>Selecciona una hora</option>
+                <option>16:00</option>
+                <option>17:00</option>
+                <option>18:00</option>
+                <option>19:00</option>
+                <option>20:00</option>
+                <option>21:00</option>
+              </select>
+            </div>
+
+            <div class="actions actions--center">
+              <button id="btnContinue3" class="btn btn--primary btn--scale" type="button">
+                Continuar <span aria-hidden="true">➡️</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </article>
+
+      <!-- Screen 4 -->
+      <article class="screen" data-screen="4">
+        <div class="card card--glass fade-in">
+          <div class="card__header">
+            <div class="badge badge--pink">Elige la cita ✨</div>
+          </div>
+
+          <h2 class="title title--small typewriter" data-typewriter>
+            ¿Qué tipo de cita te gustaría?
+          </h2>
+
+          <div class="grid-cards" id="activityCards" role="list">
+            <!-- Tarjetas (se generan con JS) -->
+          </div>
+
+          <div class="actions actions--center">
+            <button id="btnContinue4" class="btn btn--primary btn--scale" type="button" disabled>
+              Continuar <span aria-hidden="true">➡️</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Screen 5 (solo comida) -->
+      <article class="screen" data-screen="5">
+        <div class="card card--glass fade-in">
+          <div class="card__header">
+            <div class="badge">Tipos de comida 🍽️</div>
+          </div>
+
+          <h2 class="title title--small typewriter" data-typewriter>
+            ¿Qué te apetece comer?
+          </h2>
+
+          <div class="grid-cards" id="foodCards" role="list">
+            <!-- Tarjetas de comida (JS) -->
+          </div>
+
+          <div class="actions actions--center">
+            <button id="btnContinue5" class="btn btn--primary btn--scale" type="button" disabled>
+              Continuar <span aria-hidden="true">➡️</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Screen 6 -->
+      <article class="screen" data-screen="6">
+        <div class="card card--glass fade-in">
+          <div class="card__header">
+            <div class="badge badge--pink">Lugar 💞</div>
+          </div>
+
+          <h2 class="title title--small typewriter" data-typewriter>
+            ¿Hay algún lugar específico al que te gustaría ir?
+          </h2>
+
+          <div class="form">
+            <div class="field">
+              <label for="placeInput" class="label">Respuesta (opcional)</label>
+              <input id="placeInput" class="input" type="text" placeholder="Ej: cerca de casa, un lugar con vista..." />
+            </div>
+
+            <div class="actions actions--center">
+              <button id="btnContinue6" class="btn btn--primary btn--scale" type="button">
+                Continuar <span aria-hidden="true">➡️</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Screen 7 -->
+      <article class="screen" data-screen="7">
+        <div class="card card--glass fade-in">
+          <div class="card__header">
+            <div class="badge">Comentarios ❤️</div>
+          </div>
+
+          <h2 class="title title--small typewriter" data-typewriter>
+            ¿Quieres agregar algún comentario o sugerencia?
+            <span class="heart-inline" aria-hidden="true">❤️</span>
+          </h2>
+
+          <div class="form">
+            <div class="field">
+              <label for="commentsInput" class="label">Respuesta (opcional)</label>
+              <textarea id="commentsInput" class="textarea" rows="5" placeholder="Ej: me encantaría que fuera tranquilo, o con algo romántico..." ></textarea>
+              <div class="field__hint">Cuanto más cariño, mejor 😌</div>
+            </div>
+
+            <div class="actions actions--center">
+              <button id="btnContinue7" class="btn btn--primary btn--scale" type="button">
+                Continuar <span aria-hidden="true">➡️</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Final -->
+      <article class="screen" data-screen="final">
+        <div class="final-wrap fade-in">
+          <div class="final-card card card--glass">
+            <div class="final-card__top">
+              <div class="badge badge--pink">¡Estamos listos! ✨</div>
+              <h2 class="final-title typewriter" data-typewriter data-typewriter-slow>
+                Gracias por aceptar esta cita ❤️
+              </h2>
+              <p class="final-text">
+                Ahora ya tengo toda la información necesaria para preparar un día muy especial contigo.
+                Te amo muchísimo. 💗
+              </p>
+            </div>
+
+            <div id="submitArea" class="submit-area">
+              <div class="summary" aria-label="Resumen de tu cita">
+                <!-- Resumen (JS) -->
+              </div>
+
+              <div class="actions actions--center">
+                <button id="btnSubmit" class="btn btn--primary btn--scale" type="button">
+                  Enviar respuestas <span aria-hidden="true">📩</span>
+                </button>
+              </div>
+
+              <div id="submitStatus" class="submit-status" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div id="floatingHearts" class="floating-hearts" aria-hidden="true"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Loading confeti overlay -->
+    <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+
+    <!-- Overlay de transición -->
+    <div id="transitionOverlay" class="transition-overlay" aria-hidden="true"></div>
+  </main>
+
+  <audio id="bgAudio" preload="auto" loop>
+    <!-- Música embebida por defecto: se carga en runtime desde un Data-URL.
+         Si quieres cambiarla, reemplaza en script.js con otro audio base64. -->
+  </audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
